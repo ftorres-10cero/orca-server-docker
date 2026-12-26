@@ -1,0 +1,26 @@
+services:
+  orca:
+    build:
+      context: .
+      args:
+        ORCA_VERSION: ${ORCA_VERSION:-latest}
+        AGENTS: ${AGENTS:-@anthropic-ai/claude-code @openai/codex}
+        EXTRA_APT: ${EXTRA_APT:-}
+    init: true
+    restart: unless-stopped
+    # Orca sees the real client address and refuses public ones. Linux only.
+    network_mode: host
+    environment:
+      ORCA_PORT: ${ORCA_PORT:-6768}
+      TZ: ${TZ:-UTC}
+    mem_limit: ${ORCA_MEMORY:-6g}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      # Projects, agent logins and pairings live here.
+      - orca-home:/home/node
+      # Orca mixes this id into the key that protects its stored credentials.
+      - /etc/machine-id:/etc/machine-id:ro
+
+volumes:
+  orca-home:
